@@ -161,6 +161,9 @@ html,body{-webkit-text-size-adjust:100%}
 .modal{padding:12px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 .modal video{max-height:70vh;max-height:70dvh}
 .modal-foot a{color:var(--gold);pointer-events:auto}
+.vloading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;background:rgba(8,12,21,.92);border:1px solid rgba(255,201,60,.45);border-radius:10px;padding:12px 18px;color:var(--gold2);font-size:12px;text-align:center;line-height:1.7;pointer-events:none;display:none}
+.vloading.on{display:block}
+.modal-box{position:relative}
 @media(max-width:760px){
   h1{font-size:clamp(23px,6.6vw,34px);letter-spacing:-.5px}
   .lead{font-size:12px;line-height:1.6}
@@ -204,11 +207,12 @@ html,body{-webkit-text-size-adjust:100%}
       <div><b>小渔数科 · 数字化产品演示</b>　<span>AI 驱动的 OPC 商业操作系统</span></div>
       <button id="vclose" aria-label="关闭">✕</button>
     </div>
+    <div class="vloading" id="vloading">视频加载中，请稍候…<br><span style="font-size:10px;color:var(--sub)">约 1.2MB，首次加载后浏览器会缓存</span></div>
     <video id="vdemo" controls playsinline preload="none" poster="">
       <source src="media/demo2.mp4" type="video/mp4">
       您的浏览器不支持视频播放。
     </video>
-    <div class="modal-foot">数字化产品适用场景演示 · 点击播放，ESC 或右上角关闭<br><a href="media/demo2.mp4" target="_blank" rel="noopener">若无法播放，点此在新窗口打开视频</a></div>
+    <div class="modal-foot">数字化产品适用场景演示 · 点击播放，ESC 或右上角关闭<br><a href="media/demo2.mp4" target="_blank" rel="noopener">若无法播放，点此新窗口打开</a> · <a href="media/demo2-hq.mp4" target="_blank" rel="noopener">高清版</a></div>
   </div>
 </div>
 <div class="deck">
@@ -392,8 +396,12 @@ document.addEventListener('touchend',e=>{
 
 // video modal
 const vfab=document.getElementById('vopen'),vmodal=document.getElementById('vmodal'),vdemo=document.getElementById('vdemo'),vclose=document.getElementById('vclose');
-function closeVideo(){vmodal.classList.remove('on');vdemo.pause()}
-vfab.onclick=()=>{vmodal.classList.add('on');vdemo.play().catch(()=>{})};
+const vloading=document.getElementById('vloading');
+function closeVideo(){vmodal.classList.remove('on');vdemo.pause();vloading.classList.remove('on')}
+vdemo.addEventListener('canplay',()=>vloading.classList.remove('on'));
+vdemo.addEventListener('playing',()=>vloading.classList.remove('on'));
+vdemo.addEventListener('error',()=>{vloading.textContent='视频加载失败，请使用下方链接在新窗口打开'});
+vfab.onclick=()=>{vmodal.classList.add('on');vloading.classList.add('on');vdemo.play().catch(()=>{})};
 vclose.onclick=closeVideo;
 vmodal.onclick=e=>{if(e.target===vmodal)closeVideo()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeVideo()});
